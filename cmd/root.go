@@ -18,7 +18,7 @@ func NewRootCmd() *cobra.Command {
 		Short: "A backend CLI application",
 		Long:  appName + " is a command line application built with Cobra.",
 	}
-	rootCmd.AddCommand(newVersionCmd("0.1.0"))
+	rootCmd.AddCommand(newVersionCmd())
 	rootCmd.SetOut(io.Discard)
 	return rootCmd
 }

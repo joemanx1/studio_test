@@ -7,7 +7,11 @@ import (
 )
 
 func TestNewVersionCmdPrintsVersion(t *testing.T) {
-	cmd := newVersionCmd("1.2.3")
+	orig := Version
+	Version = "1.2.3"
+	defer func() { Version = orig }()
+
+	cmd := newVersionCmd()
 	var buf bytes.Buffer
 	cmd.SetOut(&buf)
 	cmd.SetArgs([]string{})
@@ -23,6 +27,10 @@ func TestNewVersionCmdPrintsVersion(t *testing.T) {
 }
 
 func TestVersionCmdThroughRoot(t *testing.T) {
+	orig := Version
+	Version = ""
+	defer func() { Version = orig }()
+
 	root := NewRootCmd()
 	var buf bytes.Buffer
 	root.SetOut(&buf)
@@ -32,13 +40,17 @@ func TestVersionCmdThroughRoot(t *testing.T) {
 	if err := root.Execute(); err != nil {
 		t.Fatalf("root version failed: %v", err)
 	}
-	if !strings.Contains(buf.String(), "version 0.1.0") {
-		t.Errorf("expected default version 0.1.0 in output, got %q", buf.String())
+	if !strings.Contains(buf.String(), "version "+defaultVersion) {
+		t.Errorf("expected default version %q in output, got %q", defaultVersion, buf.String())
 	}
 }
 
 func TestVersionCmdIgnoresExtraArgs(t *testing.T) {
-	cmd := newVersionCmd("0.1.0")
+	orig := Version
+	Version = "0.1.0"
+	defer func() { Version = orig }()
+
+	cmd := newVersionCmd()
 	var buf bytes.Buffer
 	cmd.SetOut(&buf)
 	cmd.SetArgs([]string{"extra"})
